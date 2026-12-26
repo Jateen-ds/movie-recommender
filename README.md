@@ -1,31 +1,30 @@
 # Movie Recommendation System
 
-A personalized movie recommendation system using collaborative
-filtering and Singular Value Decomposition (SVD) on the
-Netflix Prize dataset.
-
 Can latent factors improve both star predictions and the five movies a viewer sees? This Python capstone compares a global mean, a viewer–movie bias model and biased matrix factorization (Surprise SVD).
 
-[Read the executed notebook](netflix_recommender.ipynb) · [Netflix Prize dataset on Kaggle](https://www.kaggle.com/datasets/netflix-inc/netflix-prize-data)
+[Read the executed notebook](movie_recommender.ipynb) · [Netflix Prize dataset on Kaggle](https://www.kaggle.com/datasets/netflix-inc/netflix-prize-data)
 
 ## Findings
 
-SVD matched a later favourite for **54 of 500 viewers**, compared with **21** for the bias model. Its rating RMSE fell by 1.32% relative to the bias model. The ranking gain was 6.6 percentage points, but 446 viewers still had no recorded match in their top five.
+SVD recommended at least one later favourite to **71 of 500 viewers**. The bias model did so for **29 of 500**. That puts SVD ahead by 8.4 percentage points in hit rate. Its rating RMSE was 1.71% lower than the bias model’s.
+
+For 429 viewers, none of the five SVD recommendations matched a later recorded favourite. A viewer may never have seen a recommended movie, so a miss alone tells us little about whether they would like it.
 
 | Model | RMSE ↓ | MAE ↓ | Hit rate@5 ↑ | Recall@5 ↑ |
 | --- | ---: | ---: | ---: | ---: |
-| Global mean | 1.0576 | 0.8946 | — | — |
-| Viewer + movie bias | 0.9728 | 0.7572 | 4.2% | 0.26% |
-| SVD | 0.9599 | 0.7467 | 10.8% | 0.69% |
+| Global mean | 1.0608 | 0.8974 | — | — |
+| Viewer + movie bias | 0.9747 | 0.7568 | 5.8% | 0.30% |
+| SVD | 0.9580 | 0.7415 | 14.2% | 1.15% |
 
-Rating errors use all warm test ratings. Ranking metrics average over 500 randomly selected viewers out of 9,871 with at least one later favourite. The global mean gives every movie the same score, so it has no ranking result.
+Rating errors use all warm test ratings. Ranking metrics average over 500 randomly selected viewers out of 39,806 with at least one later favourite. The global mean gives every movie the same score, so it has no ranking result.
 
 ![Training rating distribution and movie popularity](training_profile.png)
 
 ## Experiment design
 
-- **Data** — Scan all 24,053,764 ratings in the first file. Keep complete within-file histories for viewers whose decimal ID bytes have CRC32 modulo 100 below 5. This yields 1,205,127 ratings from 23,623 viewers.
-- **Time split** — Fit on 558,919 ratings before January 2005. Score 253,733 ratings from 2005 where both IDs appeared in training. This covers only 39.3% of future ratings. Cold-start performance remains unknown.
+- **Sample** — Scan 24,053,764 ratings in `combined_data_1.txt`. Select about 20% of viewers using a stable hash of each viewer ID (CRC32 modulo 100 below 20). Keep their full histories in this file. That gives 4,818,911 ratings (20.03%) from 94,442 viewers across 4,499 movies.
+- **Training** — Fit the models on 2,280,582 ratings recorded before 1 January 2005. The training set contains 51,245 viewers and 3,895 movies.
+- **Testing** — Of 2,538,329 later ratings, 1,035,187 (40.8%) have both a viewer and a movie seen in training. Evaluate on these ratings only. The other 1,503,142 fall outside this warm-start test.
 - **Ranking** — Exclude previously rated movies. Score every remaining training movie for each sampled viewer. A later rating of four or five counts as a match.
 - **Checks** — The notebook checks sampled scores, missing data, duplicate pairs, time ordering, unseen recommendations and agreement with Surprise predictions.
 
@@ -37,11 +36,11 @@ Use 64-bit Python 3.12. Extract the repository, open a terminal in the project f
 python -m venv .venv
 ```
 
-Activate with `.venv\\Scripts\\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS/Linux. Then run
+Activate with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS/Linux. Then run
 
 ```sh
 python -m pip install -r requirements.txt
-python -m jupyterlab netflix_recommender.ipynb
+python -m jupyterlab movie_recommender.ipynb
 ```
 
 Create a local `data/` directory and place the extracted `combined_data_1.txt` there before running all cells. Add `data/movie_titles.csv` for movie names and years. Without this optional file the example displays movie IDs. Use your own authorized dataset copy. Raw ratings and title metadata are excluded from this repository.
