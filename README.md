@@ -1,4 +1,8 @@
-# Netflix Prize movie recommender
+# Movie Recommendation System
+
+A personalized movie recommendation system using collaborative
+filtering and Singular Value Decomposition (SVD) on the
+Netflix Prize dataset.
 
 Can latent factors improve both star predictions and the five movies a viewer sees? This Python capstone compares a global mean, a viewer–movie bias model and biased matrix factorization (Surprise SVD).
 
